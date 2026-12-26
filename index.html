@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-Departure Checklist (Trip Pulau)</title>
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --card: #14161a;
+      --card-2: #1c1f25;
+      --border: #2a2f3a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    h1 { font-size: 18px; margin: 0 0 12px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    input {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 14px;
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+    .cat-title {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .item:hover { background: var(--card-2); }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid var(--muted);
+      flex: 0 0 22px;
+      margin-top: 1px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .item.checked .dot {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06210f;
+      font-weight: 700;
+    }
+    .item-label { font-size: 15px; font-weight: 500; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      line-height: 1.4;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button.btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-dl { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-share { background: var(--accent); color: #05200e; }
+    .toast {
+      text-align: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 8px;
+      min-height: 16px;
+    }
+    .preview-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+    .preview-wrap img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Pre-Departure Checklist (Trip Pulau)</h1>
+
+    <div class="grid">
+      <label class="field">Bot / Trip
+        <input id="trip" placeholder="cth: Bot A / Mabul" />
+      </label>
+      <label class="field">Tarikh
+        <input id="date" type="date" />
+      </label>
+      <label class="field">Bil. Tetamu (Pax)
+        <input id="pax" type="number" min="1" placeholder="cth: 12" />
+      </label>
+      <label class="field">Nama Guide
+        <input id="guide" placeholder="cth: Amir" />
+      </label>
+    </div>
+
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+
+    <div class="status" id="status">0 / 7 item disemak</div>
+
+    <div class="actions">
+      <button class="btn btn-dl" id="dlBtn" type="button">Simpan PNG</button>
+      <button class="btn btn-share" id="shareBtn" type="button">Share ke WhatsApp</button>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <div class="preview-wrap" id="previewWrap">
+      <img id="previewImg" alt="Pratonton Checklist PNG" />
+    </div>
+  </div>
+
+  <canvas id="cardCanvas" width="1080" height="1480" style="display:none;"></canvas>
+
+  <script>
+    const DATA = {
+      categories: ["Semua", "Makanan & Minuman", "Keselamatan & Peralatan"],
+      items: [
+        { id: "1", label: "Lunch box", sublines: ["Cukup ikut bilangan tetamu"], category: "Makanan & Minuman", checked: false },
+        { id: "2", label: "Air minuman", sublines: [], category: "Makanan & Minuman", checked: false },
+        { id: "3", label: "Coolbox & ais", sublines: ["Pilihan ikut keperluan trip"], category: "Makanan & Minuman", checked: false },
+        { id: "4", label: "Jaket keselamatan (Life jacket)", sublines: ["Semua tetamu sudah pakai/disediakan"], category: "Keselamatan & Peralatan", checked: false },
+        { id: "5", label: "Peralatan snorkeling", sublines: [], category: "Keselamatan & Peralatan", checked: false },
+        { id: "6", label: "Fin", sublines: [], category: "Keselamatan & Peralatan", checked: false },
+        { id: "7", label: "First Aid Kit lengkap", sublines: [], category: "Keselamatan & Peralatan", checked: false }
+      ]
+    };
+
+    let activeCat = "Semua";
+    document.getElementById("date").valueAsDate = new Date();
+
+    const tripInput = document.getElementById("trip");
+    const paxInput = document.getElementById("pax");
+    const guideInput = document.getElementById("guide");
+    const dlBtn = document.getElementById("dlBtn");
+    const shareBtn = document.getElementById("shareBtn");
+
+    function renderChips() {
+      const wrap = document.getElementById("chips");
+      wrap.innerHTML = "";
+      DATA.categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (cat === activeCat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => { activeCat = cat; renderChips(); renderList(); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderList() {
+      const wrap = document.getElementById("list");
+      wrap.innerHTML = "";
+      const cats = activeCat === "Semua"
+        ? DATA.categories.filter(c => c !== "Semua")
+        : [activeCat];
+
+      cats.forEach(cat => {
+        const title = document.createElement("div");
+        title.className = "cat-title";
+        title.textContent = cat;
+        wrap.appendChild(title);
+
+        DATA.items.filter(i => i.category === cat).forEach(item => {
+          const row = document.createElement("div");
+          row.className = "item" + (item.checked ? " checked" : "");
+          row.onclick = () => {
+            item.checked = !item.checked;
+            renderList();
+            updateStatus();
+          };
+
+          const dot = document.createElement("div");
+          dot.className = "dot";
+          dot.textContent = item.checked ? "✓" : "";
+
+          const body = document.createElement("div");
+          const lbl = document.createElement("div");
+          lbl.className = "item-label";
+          lbl.textContent = item.label;
+          body.appendChild(lbl);
+
+          (item.sublines || []).forEach(s => {
+            const sub = document.createElement("div");
+            sub.className = "item-sub";
+            sub.textContent = s;
+            body.appendChild(sub);
+          });
+
+          row.append(dot, body);
+          wrap.appendChild(row);
+        });
+      });
+    }
+
+    function updateStatus() {
+      const done = DATA.items.filter(i => i.checked).length;
+      const total = DATA.items.length;
+      const el = document.getElementById("status");
+      if (done === total) {
+        el.textContent = `SEDIA BERGERAK ✅ (${done}/${total} disemak)`;
+        el.style.borderColor = "var(--accent)";
+      } else {
+        el.textContent = `DIHANTAR DENGAN CATATAN ⚠️ (${done}/${total} disemak — item tidak ditanda kekal ⬜)`;
+        el.style.borderColor = "var(--warn)";
+      }
+    }
+
+    function renderCardToBlob() {
+      return new Promise(resolve => {
+        const canvas = document.getElementById("cardCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+
+        const done = DATA.items.filter(i => i.checked).length;
+        const total = DATA.items.length;
+        const allChecked = done === total;
+
+        ctx.fillStyle = "#0b0c0e";
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = "#14161a";
+        ctx.strokeStyle = "#2a2f3a";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(48, 48, W - 96, H - 96, 36);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = allChecked ? "#22c55e" : "#f59e0b";
+        ctx.font = "700 28px -apple-system, sans-serif";
+        ctx.fillText(allChecked ? "SEDIA BERGERAK ✅" : `SEMAKAN (${done}/${total}) ⚠️`, 96, 132);
+
+        ctx.fillStyle = "#f3f4f6";
+        ctx.font = "700 44px -apple-system, sans-serif";
+        ctx.fillText("Pre-Departure Checklist", 96, 192);
+
+        const trip = tripInput.value.trim() || "-";
+        const date = document.getElementById("date").value || "-";
+        const pax = paxInput.value.trim() || "-";
+        const guide = guideInput.value.trim() || "-";
+        const nowTime = new Date().toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" });
+
+        ctx.fillStyle = "#9ca3af";
+        ctx.font = "500 28px -apple-system, sans-serif";
+        ctx.fillText(`Bot/Trip: ${trip}   |   Tarikh: ${date}`, 96, 255);
+        ctx.fillText(`Pax: ${pax}   |   Guide: ${guide}   |   Masa: ${nowTime}`, 96, 298);
+
+        ctx.strokeStyle = "#2a2f3a";
+        ctx.beginPath();
+        ctx.moveTo(96, 340);
+        ctx.lineTo(W - 96, 340);
+        ctx.stroke();
+
+        let y = 412;
+        DATA.items.forEach((item, idx) => {
+          if (item.checked) {
+            ctx.fillStyle = "#22c55e";
+            ctx.beginPath();
+            ctx.arc(124, y - 10, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#05200e";
+            ctx.font = "700 26px -apple-system, sans-serif";
+            ctx.fillText("✓", 114, y - 1);
+          } else {
+            ctx.strokeStyle = "#6b7280";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(124, y - 10, 22, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = item.checked ? "#f3f4f6" : "#9ca3af";
+          ctx.font = "600 32px -apple-system, sans-serif";
+          ctx.fillText(`${idx + 1}. ${item.label}`, 168, y);
+
+          if (item.sublines && item.sublines.length) {
+            y += 34;
+            ctx.fillStyle = "#9ca3af";
+            ctx.font = "400 23px -apple-system, sans-serif";
+            ctx.fillText(item.sublines[0], 168, y);
+          }
+          y += 118;
+        });
+
+        ctx.fillStyle = "#9ca3af";
+        ctx.font = "500 24px -apple-system, sans-serif";
+        ctx.fillText("Rekod semakan sebelum bot berlepas", 96, H - 96);
+
+        canvas.toBlob(blob => resolve(blob), "image/png");
+      });
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      setTimeout(() => { el.textContent = ""; }, 3000);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    dlBtn.onclick = async () => {
+      const blob = await renderCardToBlob();
+      const filename = `checklist-${(document.getElementById("date").value || "trip")}.png`;
+      downloadBlob(blob, filename);
+      document.getElementById("previewImg").src = URL.createObjectURL(blob);
+      document.getElementById("previewWrap").style.display = "block";
+      toast("PNG disimpan.");
+    };
+
+    shareBtn.onclick = async () => {
+      const blob = await renderCardToBlob();
+      const filename = `checklist-${(document.getElementById("date").value || "trip")}.png`;
+      const file = new File([blob], filename, { type: "image/png" });
+
+      document.getElementById("previewImg").src = URL.createObjectURL(blob);
+      document.getElementById("previewWrap").style.display = "block";
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "Pre-Departure Checklist"
+          });
+          toast("Menu share dibuka — pilih WhatsApp.");
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      downloadBlob(blob, filename);
+      toast("Browser tak sokong share terus — PNG dimuat turun, attach ke WhatsApp.");
+    };
+
+    renderChips();
+    renderList();
+    updateStatus();
+  </script>
+</body>
+</html>
