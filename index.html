@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pre-Departure Checklist (Trip Pulau)</title>
+  <title>Aneesa Travel & Tours — Pre-Departure Checklist</title>
   <style>
     :root {
       --bg: #0b0c0e;
@@ -31,7 +31,15 @@
       border-radius: 20px;
       padding: 18px;
     }
-    h1 { font-size: 18px; margin: 0 0 12px; }
+    .brand {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    h1 { font-size: 18px; margin: 0 0 14px; }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -155,6 +163,7 @@
 </head>
 <body>
   <div class="app">
+    <div class="brand">Aneesa Travel &amp; Tours</div>
     <h1>Pre-Departure Checklist (Trip Pulau)</h1>
 
     <div class="grid">
@@ -191,6 +200,7 @@
   <canvas id="cardCanvas" width="1080" height="1480" style="display:none;"></canvas>
 
   <script>
+    const BRAND_NAME = "Aneesa Travel & Tours";
     const DATA = {
       categories: ["Semua", "Makanan & Minuman", "Keselamatan & Peralatan"],
       items: [
@@ -305,13 +315,17 @@
         ctx.fill();
         ctx.stroke();
 
+        ctx.fillStyle = "#22c55e";
+        ctx.font = "700 24px -apple-system, sans-serif";
+        ctx.fillText(BRAND_NAME.toUpperCase(), 96, 112);
+
         ctx.fillStyle = allChecked ? "#22c55e" : "#f59e0b";
-        ctx.font = "700 28px -apple-system, sans-serif";
-        ctx.fillText(allChecked ? "SEDIA BERGERAK ✅" : `SEMAKAN (${done}/${total}) ⚠️`, 96, 132);
+        ctx.font = "700 26px -apple-system, sans-serif";
+        ctx.fillText(allChecked ? "SEDIA BERGERAK ✅" : `SEMAKAN (${done}/${total}) ⚠️`, 96, 152);
 
         ctx.fillStyle = "#f3f4f6";
-        ctx.font = "700 44px -apple-system, sans-serif";
-        ctx.fillText("Pre-Departure Checklist", 96, 192);
+        ctx.font = "700 42px -apple-system, sans-serif";
+        ctx.fillText("Pre-Departure Checklist", 96, 208);
 
         const trip = tripInput.value.trim() || "-";
         const date = document.getElementById("date").value || "-";
@@ -321,16 +335,16 @@
 
         ctx.fillStyle = "#9ca3af";
         ctx.font = "500 28px -apple-system, sans-serif";
-        ctx.fillText(`Bot/Trip: ${trip}   |   Tarikh: ${date}`, 96, 255);
-        ctx.fillText(`Pax: ${pax}   |   Guide: ${guide}   |   Masa: ${nowTime}`, 96, 298);
+        ctx.fillText(`Bot/Trip: ${trip}   |   Tarikh: ${date}`, 96, 268);
+        ctx.fillText(`Pax: ${pax}   |   Guide: ${guide}   |   Masa: ${nowTime}`, 96, 310);
 
         ctx.strokeStyle = "#2a2f3a";
         ctx.beginPath();
-        ctx.moveTo(96, 340);
-        ctx.lineTo(W - 96, 340);
+        ctx.moveTo(96, 350);
+        ctx.lineTo(W - 96, 350);
         ctx.stroke();
 
-        let y = 412;
+        let y = 420;
         DATA.items.forEach((item, idx) => {
           if (item.checked) {
             ctx.fillStyle = "#22c55e";
@@ -358,12 +372,12 @@
             ctx.font = "400 23px -apple-system, sans-serif";
             ctx.fillText(item.sublines[0], 168, y);
           }
-          y += 118;
+          y += 116;
         });
 
         ctx.fillStyle = "#9ca3af";
         ctx.font = "500 24px -apple-system, sans-serif";
-        ctx.fillText("Rekod semakan sebelum bot berlepas", 96, H - 96);
+        ctx.fillText(`${BRAND_NAME} · Rekod semakan sebelum bot berlepas`, 96, H - 96);
 
         canvas.toBlob(blob => resolve(blob), "image/png");
       });
@@ -386,7 +400,7 @@
 
     dlBtn.onclick = async () => {
       const blob = await renderCardToBlob();
-      const filename = `checklist-${(document.getElementById("date").value || "trip")}.png`;
+      const filename = `aneesa-checklist-${(document.getElementById("date").value || "trip")}.png`;
       downloadBlob(blob, filename);
       document.getElementById("previewImg").src = URL.createObjectURL(blob);
       document.getElementById("previewWrap").style.display = "block";
@@ -395,7 +409,7 @@
 
     shareBtn.onclick = async () => {
       const blob = await renderCardToBlob();
-      const filename = `checklist-${(document.getElementById("date").value || "trip")}.png`;
+      const filename = `aneesa-checklist-${(document.getElementById("date").value || "trip")}.png`;
       const file = new File([blob], filename, { type: "image/png" });
 
       document.getElementById("previewImg").src = URL.createObjectURL(blob);
@@ -405,7 +419,7 @@
         try {
           await navigator.share({
             files: [file],
-            title: "Pre-Departure Checklist"
+            title: `${BRAND_NAME} — Pre-Departure Checklist`
           });
           toast("Menu share dibuka — pilih WhatsApp.");
           return;
