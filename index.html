@@ -61,27 +61,6 @@
       padding: 9px 10px;
       font-size: 14px;
     }
-    .chips {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-      font-weight: 600;
-    }
     .cat-title {
       font-size: 13px;
       color: var(--muted);
@@ -127,20 +106,17 @@
       line-height: 1.4;
     }
     .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
       margin-top: 14px;
     }
     button.btn {
-      padding: 12px;
+      width: 100%;
+      padding: 13px;
       border-radius: 12px;
       border: none;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-dl { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .btn-share { background: var(--accent); color: #05200e; }
     .toast {
       text-align: center;
@@ -181,13 +157,11 @@
       </label>
     </div>
 
-    <div class="chips" id="chips"></div>
     <div id="list"></div>
 
     <div class="status" id="status">0 / 7 item disemak</div>
 
     <div class="actions">
-      <button class="btn btn-dl" id="dlBtn" type="button">Simpan PNG</button>
       <button class="btn btn-share" id="shareBtn" type="button">Share ke WhatsApp</button>
     </div>
     <div class="toast" id="toast"></div>
@@ -202,7 +176,7 @@
   <script>
     const BRAND_NAME = "Aneesa Travel & Tours";
     const DATA = {
-      categories: ["Semua", "Makanan & Minuman", "Keselamatan & Peralatan"],
+      categories: ["Makanan & Minuman", "Keselamatan & Peralatan"],
       items: [
         { id: "1", label: "Lunch box", sublines: ["Cukup ikut bilangan tetamu"], category: "Makanan & Minuman", checked: false },
         { id: "2", label: "Air minuman", sublines: [], category: "Makanan & Minuman", checked: false },
@@ -214,36 +188,18 @@
       ]
     };
 
-    let activeCat = "Semua";
     document.getElementById("date").valueAsDate = new Date();
 
     const tripInput = document.getElementById("trip");
     const paxInput = document.getElementById("pax");
     const guideInput = document.getElementById("guide");
-    const dlBtn = document.getElementById("dlBtn");
     const shareBtn = document.getElementById("shareBtn");
-
-    function renderChips() {
-      const wrap = document.getElementById("chips");
-      wrap.innerHTML = "";
-      DATA.categories.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (cat === activeCat ? " active" : "");
-        btn.textContent = cat;
-        btn.onclick = () => { activeCat = cat; renderChips(); renderList(); };
-        wrap.appendChild(btn);
-      });
-    }
 
     function renderList() {
       const wrap = document.getElementById("list");
       wrap.innerHTML = "";
-      const cats = activeCat === "Semua"
-        ? DATA.categories.filter(c => c !== "Semua")
-        : [activeCat];
 
-      cats.forEach(cat => {
+      DATA.categories.forEach(cat => {
         const title = document.createElement("div");
         title.className = "cat-title";
         title.textContent = cat;
@@ -398,15 +354,6 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    dlBtn.onclick = async () => {
-      const blob = await renderCardToBlob();
-      const filename = `aneesa-checklist-${(document.getElementById("date").value || "trip")}.png`;
-      downloadBlob(blob, filename);
-      document.getElementById("previewImg").src = URL.createObjectURL(blob);
-      document.getElementById("previewWrap").style.display = "block";
-      toast("PNG disimpan.");
-    };
-
     shareBtn.onclick = async () => {
       const blob = await renderCardToBlob();
       const filename = `aneesa-checklist-${(document.getElementById("date").value || "trip")}.png`;
@@ -431,7 +378,6 @@
       toast("Browser tak sokong share terus — PNG dimuat turun, attach ke WhatsApp.");
     };
 
-    renderChips();
     renderList();
     updateStatus();
   </script>
